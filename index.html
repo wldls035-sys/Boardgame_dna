@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎲 나는 어떤 게이머일까?</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--bg:#0a0a12;--surface:#13132a;--card:#1a1a35;--card-hover:#222250;
+--accent:#7c5cfc;--accent2:#ff6b9d;--accent3:#00d4aa;--accent4:#ffd166;
+--text:#e8e6f0;--text-dim:#8884a2;--text-bright:#fff;
+--glow:rgba(124,92,252,.25);--glow2:rgba(255,107,157,.2);
+--radius:16px;--radius-sm:10px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 20% 0%,rgba(124,92,252,.08) 0%,transparent 50%),radial-gradient(ellipse at 80% 100%,rgba(255,107,157,.06) 0%,transparent 50%);pointer-events:none;z-index:0}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes genie{0%{transform:scale(0) rotate(-20deg);opacity:0}60%{transform:scale(1.1) rotate(3deg);opacity:1}100%{transform:scale(1) rotate(0deg);opacity:1}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:translateX(0)}}
+.fade-up{animation:fadeUp .6s ease both}
+.app{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:20px 16px 60px}
+.header{text-align:center;padding:48px 0 32px;animation:fadeUp .8s ease}
+.hero-icon{font-size:64px;animation:float 3s ease-in-out infinite;display:inline-block}
+.header h1{font-family:'Playfair Display',serif;font-size:2.4rem;font-weight:900;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:12px 0 6px;letter-spacing:-1px}
+.header p{color:var(--text-dim);font-size:.95rem;font-weight:300;line-height:1.6}
+.progress-wrap{position:sticky;top:0;z-index:100;padding:12px 0;background:linear-gradient(var(--bg),rgba(10,10,18,.95) 80%,transparent);backdrop-filter:blur(10px)}
+.progress-bar{height:6px;background:var(--surface);border-radius:99px;overflow:hidden;border:1px solid rgba(124,92,252,.15)}
+.progress-fill{height:100%;border-radius:99px;transition:width .5s cubic-bezier(.4,0,.2,1);background:linear-gradient(90deg,var(--accent),var(--accent2));box-shadow:0 0 12px var(--glow)}
+.progress-text{display:flex;justify-content:space-between;margin-top:8px;font-size:.78rem;color:var(--text-dim)}
+.question-card{background:var(--card);border:1px solid rgba(124,92,252,.12);border-radius:var(--radius);padding:32px 28px;margin-top:16px;animation:fadeUp .5s ease both}
+.q-number{font-size:.72rem;text-transform:uppercase;letter-spacing:3px;color:var(--accent);font-weight:700;margin-bottom:12px}
+.q-title{font-size:1.25rem;font-weight:700;line-height:1.5;margin-bottom:24px;color:var(--text-bright)}
+.q-subtitle{font-size:.82rem;color:var(--text-dim);margin-top:-18px;margin-bottom:22px}
+.options{display:flex;flex-direction:column;gap:10px}
+.opt-btn{background:var(--surface);border:1.5px solid rgba(124,92,252,.1);border-radius:var(--radius-sm);padding:14px 18px;cursor:pointer;text-align:left;color:var(--text);font-size:.92rem;transition:all .25s ease;position:relative;overflow:hidden;display:flex;align-items:center;gap:12px}
+.opt-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(124,92,252,.08),rgba(255,107,157,.05));opacity:0;transition:opacity .25s}
+.opt-btn:hover{border-color:rgba(124,92,252,.4);transform:translateX(4px);box-shadow:0 4px 20px rgba(124,92,252,.1)}
+.opt-btn:hover::before{opacity:1}
+.opt-btn.selected{border-color:var(--accent);background:rgba(124,92,252,.12);box-shadow:0 0 20px rgba(124,92,252,.15)}
+.opt-icon{font-size:1.3rem;flex-shrink:0;position:relative;z-index:1}
+.opt-label{position:relative;z-index:1;line-height:1.4}
+.multi-hint{font-size:.75rem;color:var(--text-dim);margin-bottom:12px;font-style:italic}
+.nav-row{display:flex;gap:12px;margin-top:24px;justify-content:flex-end}
+.nav-btn{padding:12px 28px;border-radius:var(--radius-sm);font-size:.9rem;font-weight:600;cursor:pointer;transition:all .3s ease;border:none}
+.nav-btn.primary{background:linear-gradient(135deg,var(--accent),#9b7cff);color:#fff;box-shadow:0 4px 20px var(--glow)}
+.nav-btn.primary:hover{transform:translateY(-2px);box-shadow:0 8px 30px var(--glow)}
+.nav-btn.primary:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.nav-btn.secondary{background:transparent;border:1.5px solid rgba(124,92,252,.25);color:var(--text-dim)}
+.nav-btn.secondary:hover{border-color:var(--accent);color:var(--text)}
+.results-wrap{animation:fadeUp .6s ease both}
+.results-header{text-align:center;padding:20px 0 8px}
+.results-header .hero-icon{animation:genie .8s ease both}
+.archetype-card{background:linear-gradient(135deg,rgba(124,92,252,.12),rgba(255,107,157,.08));border:1.5px solid rgba(124,92,252,.25);border-radius:var(--radius);padding:32px 28px;margin:20px 0 28px;text-align:center;animation:fadeUp .6s ease both;position:relative;overflow:hidden}
+.archetype-card::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 0%,rgba(124,92,252,.15),transparent 60%);pointer-events:none}
+.archetype-emoji{font-size:3.2rem;margin-bottom:12px;display:inline-block;animation:float 3s ease-in-out infinite}
+.archetype-label{font-size:.72rem;text-transform:uppercase;letter-spacing:3px;color:var(--accent);font-weight:700;margin-bottom:6px}
+.archetype-name{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:900;color:var(--text-bright);margin-bottom:12px}
+.archetype-desc{font-size:.88rem;color:var(--text-dim);line-height:1.7;max-width:500px;margin:0 auto}
+.archetype-traits{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+.trait-tag{padding:5px 12px;border-radius:99px;font-size:.74rem;font-weight:600;background:rgba(124,92,252,.12);color:var(--accent);border:1px solid rgba(124,92,252,.2)}
+.trait-tag.t2{background:rgba(255,107,157,.1);color:var(--accent2);border-color:rgba(255,107,157,.2)}
+.trait-tag.t3{background:rgba(0,212,170,.1);color:var(--accent3);border-color:rgba(0,212,170,.2)}
+.compat-section{margin:24px 0;animation:fadeUp .6s .2s ease both}
+.compat-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.compat-card{background:var(--card);border-radius:var(--radius-sm);padding:16px;border:1px solid rgba(255,255,255,.05)}
+.compat-card h4{font-size:.78rem;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.compat-card.good h4{color:var(--accent3)}
+.compat-card.bad h4{color:var(--accent2)}
+.compat-item{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:.82rem;color:var(--text-dim)}
+.compat-item .ci-emoji{font-size:1.1rem}
+.compat-item .ci-name{font-weight:500;color:var(--text)}
+.section-title{font-size:1.1rem;font-weight:700;color:var(--text-bright);margin:28px 0 4px;display:flex;align-items:center;gap:8px}
+.game-list{display:flex;flex-direction:column;gap:14px;margin-top:12px}
+.game-card{background:var(--card);border:1px solid rgba(124,92,252,.1);border-radius:var(--radius);padding:22px 22px 18px;transition:all .3s ease;animation:slideIn .5s ease both}
+.game-card:hover{border-color:rgba(124,92,252,.3);box-shadow:0 8px 32px rgba(0,0,0,.3)}
+.game-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.game-rank{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.82rem;font-weight:900;flex-shrink:0}
+.game-rank.r1{background:linear-gradient(135deg,#ffd166,#ff9a56);color:#1a1a35}
+.game-rank.r2{background:linear-gradient(135deg,#c0c0c0,#e0e0e0);color:#1a1a35}
+.game-rank.r3{background:linear-gradient(135deg,#cd7f32,#e8a860);color:#1a1a35}
+.game-name{font-size:1.08rem;font-weight:700;color:var(--text-bright);flex:1}
+.match-score{padding:4px 10px;border-radius:99px;font-size:.72rem;font-weight:700;background:linear-gradient(135deg,var(--accent3),#00b890);color:#0a0a12;white-space:nowrap}
+.game-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.meta-chip{padding:4px 10px;border-radius:99px;font-size:.7rem;font-weight:500;background:var(--surface);color:var(--text-dim);border:1px solid rgba(255,255,255,.05)}
+.game-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.05)}
+.stat{text-align:center}
+.stat-label{font-size:.62rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:2px}
+.stat-val{font-size:.88rem;font-weight:700;color:var(--text)}
+.game-reason{margin-top:12px;padding:10px 14px;border-radius:var(--radius-sm);background:rgba(124,92,252,.06);border-left:3px solid var(--accent);font-size:.82rem;color:var(--text-dim);line-height:1.5}
+.restart-btn{display:block;margin:36px auto 0;padding:14px 36px;border-radius:var(--radius-sm);font-size:.92rem;font-weight:600;cursor:pointer;border:1.5px solid rgba(255,107,157,.3);background:transparent;color:var(--accent2);transition:all .3s}
+.restart-btn:hover{background:rgba(255,107,157,.1);border-color:var(--accent2);transform:translateY(-2px)}
+.start-screen{text-align:center;animation:fadeUp .8s ease both}
+.start-desc{color:var(--text-dim);font-size:.92rem;line-height:1.7;margin:20px 0 32px;max-width:480px;display:inline-block}
+.start-features{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:32px}
+.feat{background:var(--card);border-radius:var(--radius-sm);padding:18px 12px;border:1px solid rgba(124,92,252,.08)}
+.feat-icon{font-size:1.6rem;margin-bottom:8px}
+.feat-label{font-size:.78rem;color:var(--text-dim);font-weight:400;line-height:1.4}
+.start-btn{padding:16px 48px;border-radius:var(--radius-sm);font-size:1rem;font-weight:700;cursor:pointer;border:none;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 8px 32px rgba(124,92,252,.3);transition:all .3s;animation:pulse 2s ease-in-out infinite}
+.start-btn:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 12px 40px rgba(124,92,252,.4)}
+.game-count{margin-top:16px;font-size:.75rem;color:var(--text-dim)}
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(6px);z-index:999;display:flex;align-items:center;justify-content:center;padding:16px;animation:fadeIn .25s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{background:var(--bg);border:1px solid rgba(124,92,252,.2);border-radius:var(--radius);width:100%;max-width:640px;max-height:85vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.6)}
+.modal-header{display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1px solid rgba(255,255,255,.06);flex-shrink:0}
+.modal-header h3{font-size:1.1rem;font-weight:700;color:var(--text-bright)}
+.modal-close{width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.1);background:transparent;color:var(--text-dim);font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.modal-close:hover{background:rgba(255,255,255,.08);color:var(--text-bright)}
+.modal-body{overflow-y:auto;padding:16px 24px 24px;flex:1}
+.modal-body::-webkit-scrollbar{width:4px}
+.modal-body::-webkit-scrollbar-thumb{background:rgba(124,92,252,.3);border-radius:99px}
+.type-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.type-cell{background:var(--card);border:1px solid rgba(124,92,252,.08);border-radius:var(--radius-sm);padding:14px;cursor:default;transition:all .2s}
+.type-cell:hover{border-color:rgba(124,92,252,.3);background:var(--card-hover)}
+.type-cell-top{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.type-cell-emoji{font-size:1.4rem}
+.type-cell-name{font-size:.85rem;font-weight:700;color:var(--text-bright)}
+.type-cell-desc{font-size:.72rem;color:var(--text-dim);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.type-cell-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.type-cell-tags span{padding:2px 8px;border-radius:99px;font-size:.62rem;font-weight:600;background:rgba(124,92,252,.1);color:var(--accent);border:1px solid rgba(124,92,252,.15)}
+.type-pct{margin-left:auto;padding:2px 8px;border-radius:99px;font-size:.65rem;font-weight:700;flex-shrink:0}
+.type-pct.rare{background:rgba(255,209,102,.12);color:var(--accent4);border:1px solid rgba(255,209,102,.25)}
+.type-pct.common{background:rgba(124,92,252,.1);color:var(--accent);border:1px solid rgba(124,92,252,.2)}
+.type-pct.frequent{background:rgba(0,212,170,.1);color:var(--accent3);border:1px solid rgba(0,212,170,.2)}
+.browse-btn{
+margin-top:12px;padding:10px 24px;border-radius:var(--radius-sm);font-size:.85rem;font-weight:500;
+cursor:pointer;border:1px solid rgba(124,92,252,.2);background:transparent;
+color:var(--text-dim);transition:all .25s;display:inline-flex;align-items:center;gap:6px;
+}
+.browse-btn:hover{border-color:var(--accent);color:var(--text);background:rgba(124,92,252,.06)}
+@media(max-width:500px){
+.type-grid{grid-template-columns:1fr}
+.modal{max-height:90vh}
+}
+@media(max-width:500px){
+.header h1{font-size:1.8rem}.start-features{grid-template-columns:1fr}.game-stats{grid-template-columns:repeat(2,1fr)}.question-card{padding:24px 18px}.compat-row{grid-template-columns:1fr}.archetype-name{font-size:1.3rem}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+const ARCHETYPES={"strategist-light-solo":{emoji:"🧩",name:"캐주얼 퍼즐러",desc:"가볍지만 알찬 전략 퍼즐을 혼자 즐기는 타입. 짧은 시간에 머리를 쓰는 쾌감을 좋아해요.",traits:["가벼운 전략","솔로 플레이","퍼즐형"],good:["strategist-light-group","cooperator-light-solo"],bad:["conqueror-heavy-group","socializer-light-group"]},"strategist-light-group":{emoji:"🎯",name:"라이트 택티션",desc:"친구들과 가볍게 머리 쓰는 게임을 즐기는 타입. 규칙은 쉽지만 전략은 깊은 게임이 최고!",traits:["가벼운 전략","그룹 플레이","입문 친화"],good:["strategist-medium-group","cooperator-light-group"],bad:["conqueror-heavy-solo","strategist-heavy-solo"]},"strategist-medium-solo":{emoji:"🔬",name:"전략 연구가",desc:"혼자서 전략을 연구하고 최적의 수를 찾는 걸 즐기는 타입. 리플레이 가치를 중요시해요.",traits:["중량급 전략","솔로 연구","최적화"],good:["strategist-heavy-solo","cooperator-medium-solo"],bad:["socializer-light-group","conqueror-light-group"]},"strategist-medium-group":{emoji:"⚙️",name:"유로게임 마스터",desc:"적당한 무게의 유로게임을 통해 친구들과 두뇌 싸움하는 걸 즐기는 타입.",traits:["유로게임","간접 경쟁","자원관리"],good:["strategist-light-group","cooperator-medium-group"],bad:["socializer-light-group","conqueror-heavy-group"]},"strategist-heavy-solo":{emoji:"🏛️",name:"그랜드 아키텍트",desc:"혼자서 거대한 전략 체계를 설계하는 데 몰입하는 타입. 복잡할수록 더 즐거워요.",traits:["헤비 전략","솔로 몰입","장시간 플레이"],good:["strategist-medium-solo","cooperator-heavy-solo"],bad:["socializer-light-group","conqueror-light-group"]},"strategist-heavy-group":{emoji:"👑",name:"전략의 왕",desc:"무거운 전략 게임으로 치열하게 두뇌 대결하는 걸 즐기는 진정한 하드코어 게이머.",traits:["하드코어","장고형","두뇌 대결"],good:["strategist-medium-group","conqueror-heavy-group"],bad:["socializer-light-group","cooperator-light-group"]},"cooperator-light-solo":{emoji:"🌱",name:"힐링 솔로이스트",desc:"혼자서 가벼운 협동/퍼즐 게임으로 힐링하는 타입. 평화롭고 아기자기한 게임을 좋아해요.",traits:["힐링","솔로","가벼운 협동"],good:["strategist-light-solo","cooperator-light-group"],bad:["conqueror-heavy-group","conqueror-medium-group"]},"cooperator-light-group":{emoji:"🤗",name:"파티 서포터",desc:"가벼운 협동 게임으로 모두가 즐거운 시간을 만드는 타입. 함께 성공하는 기쁨이 최고!",traits:["가벼운 협동","팀워크","입문 친화"],good:["socializer-light-group","cooperator-medium-group"],bad:["strategist-heavy-solo","conqueror-heavy-solo"]},"cooperator-medium-solo":{emoji:"🧭",name:"론 어드벤처러",desc:"혼자서 중간 난이도의 협동/모험 게임에 도전하는 타입. 스토리와 탐험을 즐겨요.",traits:["솔로 모험","스토리","중량급"],good:["strategist-medium-solo","cooperator-heavy-solo"],bad:["socializer-light-group","conqueror-light-group"]},"cooperator-medium-group":{emoji:"🛡️",name:"파티의 방패",desc:"적절한 난이도의 협동 게임에서 팀을 이끄는 리더 타입. 전략적 협동이 핵심!",traits:["전략적 협동","리더십","팀 플레이"],good:["cooperator-light-group","strategist-medium-group"],bad:["conqueror-heavy-solo","socializer-light-group"]},"cooperator-heavy-solo":{emoji:"📖",name:"에픽 스토리텔러",desc:"깊은 스토리와 복잡한 시스템의 솔로 캠페인에 몰입하는 타입.",traits:["캠페인","스토리 몰입","헤비 솔로"],good:["cooperator-medium-solo","strategist-heavy-solo"],bad:["socializer-light-group","conqueror-light-group"]},"cooperator-heavy-group":{emoji:"⚔️",name:"던전 마스터",desc:"무거운 협동 게임에서 팀과 함께 극한의 도전을 즐기는 타입. 전멸 직전의 승리가 최고!",traits:["하드코어 협동","던전크롤","극한 도전"],good:["cooperator-medium-group","strategist-heavy-group"],bad:["socializer-light-group","cooperator-light-solo"]},"socializer-light-solo":{emoji:"🎨",name:"크리에이티브 솔로",desc:"혼자서 가벼운 퍼즐이나 창의적인 게임을 즐기는 타입. 예쁜 구성물에 마음이 가요.",traits:["창의적","비주얼","가벼운 퍼즐"],good:["cooperator-light-solo","strategist-light-solo"],bad:["conqueror-heavy-group","strategist-heavy-group"]},"socializer-light-group":{emoji:"🎉",name:"분위기 메이커",desc:"파티 게임의 왕! 모두를 웃게 만들고, 게임보다 사람 사이의 재미를 즐기는 타입.",traits:["파티","소셜","웃음 폭발"],good:["cooperator-light-group","socializer-medium-group"],bad:["strategist-heavy-solo","strategist-heavy-group"]},"socializer-medium-solo":{emoji:"🎭",name:"몰입형 감상가",desc:"혼자서 테마와 분위기가 좋은 중량급 게임을 감상하듯 즐기는 타입.",traits:["테마 몰입","분위기","중량급"],good:["cooperator-medium-solo","strategist-medium-solo"],bad:["conqueror-heavy-group","socializer-light-group"]},"socializer-medium-group":{emoji:"🃏",name:"소셜 게이머",desc:"적당한 깊이의 게임으로 대화하고 교류하는 걸 즐기는 타입. 거래와 협상이 재밌어요.",traits:["소셜","교섭","적당한 깊이"],good:["socializer-light-group","cooperator-medium-group"],bad:["strategist-heavy-solo","conqueror-heavy-solo"]},"socializer-heavy-solo":{emoji:"🌌",name:"세계관 탐험가",desc:"깊은 세계관과 복잡한 시스템을 혼자 탐험하는 타입. 게임 속 우주에 빠져들어요.",traits:["세계관","딥다이브","헤비 솔로"],good:["cooperator-heavy-solo","strategist-heavy-solo"],bad:["socializer-light-group","conqueror-light-group"]},"socializer-heavy-group":{emoji:"🏰",name:"서사극 연출가",desc:"무거운 테마 게임에서 드라마틱한 경험을 함께 만드는 걸 즐기는 타입.",traits:["서사","드라마","그룹 몰입"],good:["cooperator-heavy-group","strategist-heavy-group"],bad:["socializer-light-group","cooperator-light-solo"]},"conqueror-light-solo":{emoji:"🎲",name:"럭키 파이터",desc:"가벼운 전투/경쟁 게임을 혼자 즐기는 타입. 운과 실력의 조합을 좋아해요.",traits:["가벼운 전투","운 요소","빠른 플레이"],good:["strategist-light-solo","conqueror-light-group"],bad:["cooperator-heavy-group","strategist-heavy-solo"]},"conqueror-light-group":{emoji:"💥",name:"캐주얼 파이터",desc:"가볍게 싸우고 웃는 타입! 킹 오브 도쿄 같은 빠르고 재밌는 전투가 최고.",traits:["가벼운 전투","재미","빠른 대결"],good:["socializer-light-group","conqueror-medium-group"],bad:["strategist-heavy-solo","cooperator-heavy-solo"]},"conqueror-medium-solo":{emoji:"🗡️",name:"전술 지휘관",desc:"혼자서 전략적 전투 시뮬레이션을 즐기는 타입. 치밀한 전술 수립이 쾌감.",traits:["전술","솔로 전투","시뮬레이션"],good:["strategist-medium-solo","conqueror-heavy-solo"],bad:["socializer-light-group","cooperator-light-group"]},"conqueror-medium-group":{emoji:"🏹",name:"워로드",desc:"적당한 무게의 전쟁/영역 게임에서 친구들과 대결하는 걸 즐기는 타입.",traits:["영역 다툼","대결","중량급 전투"],good:["conqueror-light-group","strategist-medium-group"],bad:["cooperator-light-solo","socializer-light-solo"]},"conqueror-heavy-solo":{emoji:"🦅",name:"론 워리어",desc:"혼자서 복잡한 전쟁 게임의 양 진영을 모두 플레이하며 몰입하는 고독한 전사.",traits:["워게임","솔로","하드코어 전투"],good:["strategist-heavy-solo","conqueror-medium-solo"],bad:["socializer-light-group","cooperator-light-group"]},"conqueror-heavy-group":{emoji:"🐉",name:"패왕",desc:"무거운 전쟁/전략 게임에서 친구들을 정복하는 걸 즐기는 진정한 정복자.",traits:["정복","하드코어 전쟁","장시간 대결"],good:["strategist-heavy-group","conqueror-medium-group"],bad:["cooperator-light-solo","socializer-light-solo"]}};
+
+const GAMES=[
+{name:"가이아 프로젝트",p:"1~4",t:150,d:5,w:4.4,coop:0,solo:1,genre:["전략","SF"],comp:"wooden",cat:"전략/유로"},
+{name:"그레이트 웨스턴 트레일",p:"1~4",t:150,d:4,w:3.7,coop:0,solo:1,genre:["전략","덱빌딩"],comp:"card",cat:"전략/유로"},
+{name:"기즈모",p:"2~4",t:45,d:2,w:2,coop:0,solo:0,genre:["전략","엔진빌딩"],comp:"card",cat:"전략/유로"},
+{name:"네비가도르",p:"2~5",t:90,d:3,w:3.4,coop:0,solo:0,genre:["전략","경제"],comp:"wooden",cat:"전략/유로"},
+{name:"뉴클리엄",p:"1~4",t:120,d:4,w:3.9,coop:0,solo:1,genre:["전략","엔진빌딩"],comp:"card",cat:"전략/유로"},
+{name:"다섯 부족",p:"2~4",t:60,d:2,w:2.8,coop:0,solo:0,genre:["전략","이동"],comp:"wooden",cat:"전략/유로"},
+{name:"다윈의 여정",p:"1~4",t:90,d:4,w:3.7,coop:0,solo:1,genre:["전략","일꾼배치"],comp:"wooden",cat:"전략/유로"},
+{name:"도미니언",p:"2~4",t:30,d:3,w:3,coop:0,solo:0,genre:["덱빌딩","전략"],comp:"card",cat:"전략/유로"},
+{name:"듄 임페리움",p:"1~4",t:120,d:3,w:3,coop:0,solo:1,genre:["전략","덱빌딩"],comp:"card",cat:"전략/유로"},
+{name:"루트",p:"2~4",t:90,d:4,w:3.5,coop:0,solo:0,genre:["전략","비대칭"],comp:"wooden",cat:"전략/유로"},
+{name:"르아브르",p:"1~5",t:150,d:4,w:3.7,coop:0,solo:1,genre:["전략","일꾼배치"],comp:"wooden",cat:"전략/유로"},
+{name:"리바이브",p:"1~4",t:90,d:3,w:3.2,coop:0,solo:1,genre:["전략","문명"],comp:"card",cat:"전략/유로"},
+{name:"마라카이보",p:"1~4",t:120,d:4,w:3.8,coop:0,solo:1,genre:["전략","이동"],comp:"wooden",cat:"전략/유로"},
+{name:"마르코 폴로",p:"2~4",t:90,d:3,w:3.2,coop:0,solo:1,genre:["전략","일꾼배치"],comp:"wooden",cat:"전략/유로"},
+{name:"메이지 나이트",p:"1~4",t:180,d:5,w:4.3,coop:0,solo:1,genre:["RPG","전략"],comp:"card",cat:"전략/유로"},
+{name:"몸바사",p:"2~4",t:90,d:4,w:3.8,coop:0,solo:0,genre:["전략","경제"],comp:"card",cat:"전략/유로"},
+{name:"버건디의 성",p:"1~4",t:90,d:3,w:3,coop:0,solo:1,genre:["전략","타일배치"],comp:"tile",cat:"전략/유로"},
+{name:"버라지",p:"1~4",t:120,d:4,w:4,coop:0,solo:1,genre:["전략","일꾼배치"],comp:"wooden",cat:"전략/유로"},
+{name:"브라스 버밍엄",p:"2~4",t:120,d:4,w:3.9,coop:0,solo:0,genre:["전략","경제"],comp:"tile",cat:"전략/유로"},
+{name:"블러드레이지",p:"2~4",t:90,d:3,w:3.4,coop:0,solo:0,genre:["전략","미니어처"],comp:"miniature",cat:"전략/유로"},
+{name:"비티컬처 에센셜 에디션",p:"1~6",t:90,d:3,w:2.9,coop:0,solo:1,genre:["전략","일꾼배치"],comp:"wooden",cat:"전략/유로"},
+{name:"스플렌더",p:"2~4",t:30,d:2,w:1.8,coop:0,solo:0,genre:["전략","엔진빌딩"],comp:"chip",cat:"전략/유로"},
+{name:"아그리콜라",p:"1~5",t:120,d:4,w:3.6,coop:0,solo:1,genre:["전략","일꾼배치"],comp:"card",cat:"전략/유로"},
+{name:"아르나크의 잃어버린 유적",p:"1~4",t:90,d:3,w:2.9,coop:0,solo:1,genre:["전략","탐험"],comp:"card",cat:"전략/유로"},
+{name:"아크노바",p:"1~4",t:150,d:4,w:3.7,coop:0,solo:1,genre:["전략","엔진빌딩"],comp:"card",cat:"전략/유로"},
+{name:"어스",p:"1~5",t:90,d:3,w:2.9,coop:0,solo:1,genre:["전략","엔진빌딩"],comp:"card",cat:"전략/유로"},
+{name:"에버델",p:"1~4",t:90,d:3,w:2.8,coop:0,solo:1,genre:["전략","일꾼배치"],comp:"card",cat:"전략/유로"},
+{name:"엘 그란데",p:"2~5",t:90,d:3,w:3.1,coop:0,solo:0,genre:["전략","지역"],comp:"wooden",cat:"전략/유로"},
+{name:"오딘을 위하여",p:"1~4",t:120,d:4,w:4,coop:0,solo:1,genre:["전략","일꾼배치"],comp:"tile",cat:"전략/유로"},
+{name:"오를레앙",p:"2~4",t:90,d:3,w:3.1,coop:0,solo:1,genre:["전략","덱빌딩"],comp:"wooden",cat:"전략/유로"},
+{name:"온 마스",p:"1~4",t:150,d:5,w:4,coop:0,solo:1,genre:["전략","SF"],comp:"wooden",cat:"전략/유로"},
+{name:"워터딥의 군주들",p:"2~5",t:90,d:3,w:2.6,coop:0,solo:0,genre:["전략","일꾼배치"],comp:"wooden",cat:"전략/유로"},
+{name:"윙스팬",p:"1~5",t:70,d:2,w:2.4,coop:0,solo:1,genre:["전략","엔진빌딩"],comp:"card",cat:"전략/유로"},
+{name:"카르카손",p:"2~5",t:45,d:2,w:1.9,coop:0,solo:0,genre:["전략","타일배치"],comp:"tile",cat:"전략/유로"},
+{name:"카베르나",p:"1~7",t:120,d:3,w:3.6,coop:0,solo:1,genre:["전략","일꾼배치"],comp:"wooden",cat:"전략/유로"},
+{name:"카탄",p:"3~4",t:90,d:2,w:2.3,coop:0,solo:0,genre:["전략","개척"],comp:"hex",cat:"전략/유로"},
+{name:"칸반 EV",p:"1~4",t:120,d:4,w:3.8,coop:0,solo:1,genre:["전략","일꾼배치"],comp:"card",cat:"전략/유로"},
+{name:"케일러스",p:"2~5",t:90,d:4,w:3.7,coop:0,solo:1,genre:["전략","일꾼배치"],comp:"wooden",cat:"전략/유로"},
+{name:"클랜 오브 칼레도니아",p:"1~4",t:120,d:4,w:3.6,coop:0,solo:1,genre:["전략","경제"],comp:"wooden",cat:"전략/유로"},
+{name:"크베들린부르크의 돌팔이 약장수",p:"2~4",t:45,d:2,w:1.9,coop:0,solo:0,genre:["전략","가방빌딩"],comp:"tile",cat:"전략/유로"},
+{name:"테라 미스티카",p:"2~5",t:150,d:4,w:3.9,coop:0,solo:0,genre:["전략","비대칭"],comp:"wooden",cat:"전략/유로"},
+{name:"테라포밍 마스",p:"1~5",t:150,d:4,w:3.2,coop:0,solo:1,genre:["전략","엔진빌딩"],comp:"hex",cat:"전략/유로"},
+{name:"티켓 투 라이드",p:"2~5",t:75,d:2,w:1.9,coop:0,solo:0,genre:["전략","노선"],comp:"card",cat:"전략/유로"},
+{name:"파워 그리드",p:"2~6",t:120,d:4,w:3.3,coop:0,solo:0,genre:["전략","경제"],comp:"card",cat:"전략/유로"},
+{name:"푸에르토리코",p:"2~5",t:90,d:4,w:3.5,coop:0,solo:0,genre:["전략","일꾼배치"],comp:"wooden",cat:"전략/유로"},
+{name:"레이스 포 더 갤럭시",p:"2~4",t:30,d:4,w:3,coop:0,solo:0,genre:["전략","드래프팅"],comp:"card",cat:"전략/유로"},
+{name:"쓰루 더 에이지스",p:"2~4",t:180,d:5,w:4.4,coop:0,solo:0,genre:["전략","문명"],comp:"card",cat:"전략/유로"},
+{name:"히트 질주의 열기",p:"1~6",t:60,d:2,w:2.4,coop:0,solo:1,genre:["전략","레이싱"],comp:"card",cat:"전략/유로"},
+{name:"듄",p:"2~6",t:180,d:4,w:3.8,coop:0,solo:0,genre:["전략","비대칭"],comp:"card",cat:"전략/유로"},
+{name:"엘도라도",p:"2~4",t:45,d:2,w:1.9,coop:0,solo:0,genre:["덱빌딩","이동","전략"],comp:"card",cat:"전략/유로"},
+{name:"촐킨",p:"2~4",t:90,d:4,w:3.6,coop:0,solo:0,genre:["전략","일꾼배치","문명"],comp:"plastic",cat:"전략/유로"},
+{name:"헤게모니",p:"2~4",t:180,d:4,w:4.3,coop:0,solo:0,genre:["전략","경제","비대칭"],comp:"card",cat:"전략/유로"},
+{name:"그랜드 오스트리아 호텔",p:"2~4",t:90,d:4,w:3.5,coop:0,solo:1,genre:["전략","주사위"],comp:"dice",cat:"전략/유로"},
+{name:"리스보아",p:"1~4",t:120,d:5,w:4.5,coop:0,solo:1,genre:["전략","경제"],comp:"card",cat:"전략/유로"},
+{name:"워터게이트",p:"2~2",t:60,d:3,w:2.9,coop:0,solo:0,genre:["전략","비대칭"],comp:"card",cat:"전략/유로"},
+{name:"클랭크",p:"2~4",t:90,d:3,w:2.5,coop:0,solo:0,genre:["덱빌딩","RPG","전략"],comp:"card",cat:"전략/유로"},
+{name:"센추리 스파이스 로드",p:"2~5",t:45,d:2,w:1.8,coop:0,solo:0,genre:["전략","교역"],comp:"chip",cat:"전략/유로"},
+{name:"석기시대",p:"2~4",t:60,d:2,w:2.3,coop:0,solo:0,genre:["전략","일꾼배치"],comp:"wooden",cat:"전략/유로"},
+{name:"갤러리스트",p:"1~4",t:120,d:4,w:3.6,coop:0,solo:1,genre:["전략","경제"],comp:"wooden",cat:"전략/유로"},
+{name:"카네기",p:"1~4",t:120,d:4,w:3.8,coop:0,solo:1,genre:["전략","경제"],comp:"wooden",cat:"전략/유로"},
+{name:"7 원더스",p:"2~7",t:30,d:2,w:2.3,coop:0,solo:0,genre:["전략","드래프팅"],comp:"card",cat:"전략/유로"},
+{name:"7 원더스 대결",p:"2~2",t:30,d:2,w:2.5,coop:0,solo:0,genre:["전략","드래프팅"],comp:"card",cat:"전략/유로"},
+{name:"글래스 로드",p:"1~4",t:60,d:3,w:2.9,coop:0,solo:1,genre:["전략","자원관리"],comp:"tile",cat:"전략/유로"},
+{name:"네메시스",p:"1~5",t:180,d:4,w:3.8,coop:0,solo:1,genre:["협동","호러","SF","전략"],comp:"miniature",cat:"전략/유로"},
+{name:"포레스트 셔플",p:"2~5",t:40,d:2,w:2,coop:0,solo:0,genre:["전략","카드"],comp:"card",cat:"전략/유로"},
+{name:"서쪽 왕국의 성기사",p:"1~4",t:90,d:3,w:3.1,coop:0,solo:1,genre:["전략","일꾼배치"],comp:"wooden",cat:"전략/유로"},
+{name:"트라야누스",p:"2~4",t:90,d:4,w:3.5,coop:0,solo:0,genre:["전략","일꾼배치"],comp:"tile",cat:"전략/유로"},
+{name:"배틀 라인",p:"2~2",t:20,d:2,w:1.9,coop:0,solo:0,genre:["전략","카드"],comp:"card",cat:"전략/유로"},
+{name:"이스탄불",p:"2~5",t:60,d:2,w:2.2,coop:0,solo:0,genre:["전략","이동"],comp:"tile",cat:"전략/유로"},
+{name:"코임브라",p:"2~4",t:90,d:3,w:3,coop:0,solo:0,genre:["전략","주사위"],comp:"wooden",cat:"전략/유로"},
+{name:"언더워터 시티즈",p:"1~4",t:150,d:4,w:3.6,coop:0,solo:1,genre:["전략","엔진빌딩"],comp:"card",cat:"전략/유로"},
+{name:"보이드폴",p:"1~4",t:90,d:4,w:3.8,coop:0,solo:1,genre:["전략","SF"],comp:"card",cat:"전략/유로"},
+{name:"엘더베일의 거처",p:"1~5",t:90,d:4,w:3.6,coop:0,solo:1,genre:["RPG","덱빌딩","전략"],comp:"miniature",cat:"전략/유로"},
+{name:"아나크로니",p:"1~4",t:90,d:4,w:3.7,coop:0,solo:1,genre:["전략","일꾼배치"],comp:"plastic",cat:"전략/유로"},
+{name:"이클립스",p:"2~6",t:180,d:4,w:3.7,coop:0,solo:0,genre:["전략","4X"],comp:"plastic",cat:"전략/유로"},
+{name:"트와일라잇 임페리엄",p:"3~6",t:480,d:5,w:4.3,coop:0,solo:0,genre:["전략","4X"],comp:"miniature",cat:"전략/유로"},
+{name:"매직 더 개더링",p:"2~4",t:30,d:4,w:3.4,coop:0,solo:0,genre:["덱빌딩","전투","전략"],comp:"card",cat:"전략/유로"},
+{name:"산토리니",p:"2~4",t:20,d:2,w:2,coop:0,solo:0,genre:["추상","전략"],comp:"wooden",cat:"전략/유로"},
+// 협동
+{name:"글룸헤이븐",p:"1~4",t:120,d:4,w:3.9,coop:1,solo:1,genre:["RPG","협동","레거시","전략"],comp:"miniature",cat:"협동"},
+{name:"글룸헤이븐 죠스 오브 더 라이언",p:"1~4",t:60,d:3,w:3.1,coop:1,solo:1,genre:["RPG","협동","레거시","전략"],comp:"miniature",cat:"협동"},
+{name:"팬데믹",p:"1~4",t:60,d:3,w:2.4,coop:1,solo:1,genre:["협동","전략"],comp:"card",cat:"협동"},
+{name:"팬데믹 레거시 시즌1",p:"2~4",t:60,d:3,w:2.8,coop:1,solo:0,genre:["협동","레거시","전략"],comp:"card",cat:"협동"},
+{name:"스피릿 아일랜드",p:"1~4",t:120,d:4,w:4,coop:1,solo:1,genre:["협동","전략"],comp:"card",cat:"협동"},
+{name:"아컴 호러 카드게임",p:"1~4",t:120,d:3,w:3.6,coop:1,solo:1,genre:["협동","덱빌딩","전략"],comp:"card",cat:"협동"},
+{name:"로빈슨 크루소",p:"1~4",t:120,d:4,w:3.8,coop:1,solo:1,genre:["협동","생존","전략"],comp:"card",cat:"협동"},
+{name:"프로스트헤이븐",p:"1~4",t:150,d:4,w:4,coop:1,solo:1,genre:["협동","RPG","레거시","전략"],comp:"miniature",cat:"협동"},
+{name:"마블 챔피언스",p:"1~4",t:60,d:3,w:3,coop:1,solo:1,genre:["협동","덱빌딩","전략"],comp:"card",cat:"협동"},
+{name:"에이언즈 엔드",p:"1~4",t:60,d:3,w:2.8,coop:1,solo:1,genre:["협동","덱빌딩","전략"],comp:"card",cat:"협동"},
+{name:"좀비사이드",p:"1~6",t:90,d:3,w:2.9,coop:1,solo:1,genre:["협동","미니어처","전략"],comp:"miniature",cat:"협동"},
+{name:"광기의 저택 2판",p:"1~5",t:120,d:3,w:2.8,coop:1,solo:1,genre:["협동","호러","전략"],comp:"miniature",cat:"협동"},
+{name:"더 마인드",p:"2~4",t:15,d:1,w:1.1,coop:1,solo:0,genre:["협동","파티"],comp:"card",cat:"협동"},
+{name:"레전드 오브 안도르",p:"2~4",t:90,d:3,w:2.7,coop:1,solo:0,genre:["협동","RPG","전략"],comp:"card",cat:"협동"},
+{name:"스카이팀",p:"2~2",t:15,d:2,w:2.1,coop:1,solo:0,genre:["협동","실시간"],comp:"dice",cat:"협동"},
+{name:"스페이스 크루",p:"2~5",t:20,d:2,w:2,coop:1,solo:0,genre:["협동","트릭테이킹"],comp:"card",cat:"협동"},
+{name:"엑시트 시리즈",p:"1~4",t:60,d:3,w:2.5,coop:1,solo:1,genre:["탈출방","퍼즐","협동"],comp:"card",cat:"협동"},
+{name:"포비든 아일랜드",p:"2~4",t:30,d:2,w:1.7,coop:1,solo:1,genre:["협동","생존"],comp:"tile",cat:"협동"},
+{name:"포비든 데저트",p:"2~5",t:45,d:2,w:2,coop:1,solo:1,genre:["협동","생존"],comp:"tile",cat:"협동"},
+{name:"디스 워 오브 마인",p:"1~6",t:120,d:3,w:2.9,coop:1,solo:1,genre:["협동","생존","전략"],comp:"card",cat:"협동"},
+{name:"슬레이 더 스파이어",p:"1~4",t:90,d:3,w:2.8,coop:1,solo:1,genre:["협동","덱빌딩","전략"],comp:"card",cat:"협동"},
+{name:"테인티드 그레일",p:"1~4",t:120,d:3,w:3,coop:1,solo:1,genre:["협동","RPG","레거시","전략"],comp:"miniature",cat:"협동"},
+{name:"투 매니 본즈",p:"1~4",t:120,d:4,w:3.8,coop:1,solo:1,genre:["협동","RPG","전략"],comp:"dice",cat:"협동"},
+{name:"암호명 듀엣",p:"2~2",t:20,d:2,w:1.7,coop:1,solo:0,genre:["협동","단어"],comp:"card",cat:"협동"},
+// 파티
+{name:"코드네임",p:"4~8",t:15,d:2,w:1.5,coop:0,solo:0,genre:["파티","단어"],comp:"card",cat:"파티/소셜"},
+{name:"딕싯",p:"3~6",t:30,d:1,w:1.1,coop:0,solo:0,genre:["파티","추측"],comp:"card",cat:"파티/소셜"},
+{name:"러브레터",p:"2~6",t:20,d:1,w:1.2,coop:0,solo:0,genre:["파티","전략"],comp:"card",cat:"파티/소셜"},
+{name:"시크릿 히틀러",p:"5~10",t:30,d:1,w:1.7,coop:0,solo:0,genre:["파티","숨겨진역할"],comp:"card",cat:"파티/소셜"},
+{name:"디셉션: 홍콩 살인사건",p:"4~8",t:20,d:1,w:1.6,coop:0,solo:0,genre:["파티","추리"],comp:"card",cat:"파티/소셜"},
+{name:"텔레스트레이션",p:"4~8",t:30,d:1,w:1.1,coop:0,solo:0,genre:["파티"],comp:"board",cat:"파티/소셜"},
+{name:"스컬",p:"3~6",t:30,d:1,w:1.3,coop:0,solo:0,genre:["파티","블러핑"],comp:"card",cat:"파티/소셜"},
+{name:"보난자",p:"2~7",t:45,d:2,w:1.6,coop:0,solo:0,genre:["파티","거래"],comp:"card",cat:"파티/소셜"},
+{name:"디크립토",p:"3~8",t:30,d:2,w:1.8,coop:0,solo:0,genre:["파티","단어"],comp:"card",cat:"파티/소셜"},
+{name:"셰리프 오브 노팅엄",p:"3~5",t:60,d:2,w:2,coop:0,solo:0,genre:["파티","블러핑"],comp:"card",cat:"파티/소셜"},
+{name:"뱅",p:"3~7",t:40,d:2,w:1.7,coop:0,solo:0,genre:["파티","숨겨진역할"],comp:"card",cat:"파티/소셜"},
+{name:"노 땡스",p:"3~7",t:20,d:1,w:1.2,coop:0,solo:0,genre:["파티","카드"],comp:"card",cat:"파티/소셜"},
+{name:"스카우트",p:"2~5",t:15,d:1,w:1.4,coop:0,solo:0,genre:["카드","파티"],comp:"card",cat:"파티/소셜"},
+{name:"할리갈리",p:"2~6",t:15,d:1,w:1,coop:0,solo:0,genre:["파티","반사신경"],comp:"card",cat:"파티/소셜"},
+{name:"도블",p:"2~8",t:15,d:1,w:1.1,coop:0,solo:0,genre:["가족","파티","반사신경"],comp:"card",cat:"파티/소셜"},
+{name:"젝스 님트",p:"2~10",t:45,d:2,w:1.5,coop:0,solo:0,genre:["파티","카드"],comp:"card",cat:"파티/소셜"},
+{name:"폭발하는 새끼고양이",p:"2~5",t:15,d:1,w:1.1,coop:0,solo:0,genre:["파티","카드"],comp:"card",cat:"파티/소셜"},
+// 카드 & 기타
+{name:"스시 고",p:"2~5",t:15,d:1,w:1.2,coop:0,solo:0,genre:["카드","드래프팅"],comp:"card",cat:"카드"},
+{name:"모던아트",p:"3~5",t:45,d:2,w:2.1,coop:0,solo:0,genre:["경제","경매"],comp:"card",cat:"카드"},
+{name:"티츄",p:"4~4",t:60,d:2,w:2,coop:0,solo:0,genre:["카드","트릭테이킹"],comp:"card",cat:"카드"},
+{name:"폭스 인 더 포레스트",p:"2~2",t:30,d:2,w:2,coop:0,solo:0,genre:["카드","트릭테이킹"],comp:"card",cat:"카드"},
+{name:"스컬킹",p:"2~6",t:30,d:2,w:1.9,coop:0,solo:0,genre:["카드","트릭테이킹"],comp:"card",cat:"카드"},
+{name:"튜링 머신",p:"1~4",t:60,d:2,w:2.2,coop:0,solo:1,genre:["추리","퍼즐"],comp:"card",cat:"카드"},
+{name:"아줄",p:"2~4",t:30,d:2,w:1.8,coop:0,solo:0,genre:["추상","타일배치"],comp:"tile",cat:"추상/전통"},
+{name:"패치워크",p:"2~2",t:20,d:2,w:1.7,coop:0,solo:0,genre:["타일배치","퍼즐"],comp:"tile",cat:"기타"},
+{name:"하이브",p:"2~2",t:20,d:3,w:2.5,coop:0,solo:0,genre:["추상","전략"],comp:"hex",cat:"전략/유로"},
+{name:"블로커스",p:"2~4",t:20,d:1,w:1.7,coop:0,solo:0,genre:["추상","가족"],comp:"tile",cat:"추상/전통"},
+{name:"쿼리도",p:"2~4",t:15,d:2,w:2,coop:0,solo:0,genre:["추상","전략"],comp:"wooden",cat:"전략/유로"},
+{name:"사이쓰",p:"1~5",t:115,d:3,w:3.4,coop:0,solo:1,genre:["전략","전쟁"],comp:"miniature",cat:"전쟁/전투"},
+{name:"스몰 월드",p:"2~5",t:80,d:2,w:2.2,coop:0,solo:0,genre:["전략","전쟁"],comp:"miniature",cat:"전쟁/전투"},
+{name:"킹 오브 도쿄",p:"2~6",t:30,d:1,w:1.5,coop:0,solo:0,genre:["주사위","전투"],comp:"miniature",cat:"전쟁/전투"},
+{name:"황혼의 투쟁",p:"2~2",t:180,d:5,w:4.3,coop:0,solo:0,genre:["전략","전쟁","카드"],comp:"hex",cat:"전쟁/전투"},
+{name:"킹도미노",p:"2~4",t:15,d:1,w:1.2,coop:0,solo:0,genre:["타일배치","가족"],comp:"tile",cat:"가족/어린이"},
+{name:"루미큐브",p:"2~4",t:60,d:2,w:1.7,coop:0,solo:0,genre:["가족","숫자"],comp:"tile",cat:"가족/어린이"},
+{name:"클루",p:"3~6",t:45,d:1,w:1.6,coop:0,solo:0,genre:["추리","가족"],comp:"board",cat:"가족/어린이"},
+{name:"케스카디아",p:"1~4",t:30,d:1,w:1.8,coop:0,solo:1,genre:["타일배치","퍼즐"],comp:"tile",cat:"기타"},
+{name:"타케노코",p:"2~4",t:45,d:2,w:1.9,coop:0,solo:0,genre:["타일배치","수집"],comp:"wooden",cat:"기타"},
+{name:"하모니즈",p:"1~4",t:30,d:1,w:1.7,coop:0,solo:1,genre:["타일배치","퍼즐"],comp:"tile",cat:"기타"},
+{name:"저스트 원",p:"3~7",t:20,d:1,w:1.1,coop:1,solo:0,genre:["파티","협동"],comp:"card",cat:"협동"},
+];
+
+const QUESTIONS=[
+{id:"playstyle",q:"보드게임에서 가장 즐거운 순간은?",multi:false,opts:[
+{icon:"🧠",label:"완벽한 전략이 맞아떨어질 때",val:"strategist"},
+{icon:"🤝",label:"친구들과 함께 위기를 넘길 때",val:"cooperator"},
+{icon:"😂",label:"모두가 빵 터지는 순간",val:"socializer"},
+{icon:"⚔️",label:"상대를 꺾었을 때의 쾌감",val:"conqueror"},
+]},
+{id:"lose",q:"게임에서 졌을 때 기분은?",multi:false,opts:[
+{icon:"🔁",label:"어디서 틀렸는지 바로 복기해",val:"analyze"},
+{icon:"😤",label:"분해! 다음엔 반드시 이긴다",val:"revenge"},
+{icon:"😊",label:"재밌었으면 된 거 아닌가?",val:"funfirst"},
+{icon:"🤔",label:"다음엔 다른 전략을 시도해봐야지",val:"experiment"},
+]},
+{id:"weight",q:"선호하는 복잡도는?",sub:"무게감 = 규칙 복잡도 + 전략 깊이",multi:false,opts:[
+{icon:"🪶",label:"가볍게! 규칙 5분이면 시작",val:"light"},
+{icon:"⚖️",label:"적당한 깊이가 좋아",val:"medium"},
+{icon:"🏋️",label:"묵직하고 깊은 전략 게임",val:"heavy"},
+]},
+{id:"social",q:"주로 어떤 환경에서 플레이하나요?",multi:false,opts:[
+{icon:"🧍",label:"혼자 또는 소수 (솔로~2인)",val:"solo"},
+{icon:"👥",label:"여럿이서 함께 (3인 이상)",val:"group"},
+]},
+{id:"time",q:"한 판에 투자할 수 있는 시간은?",multi:false,opts:[
+{icon:"⚡",label:"30분 이내",val:"short"},
+{icon:"⏰",label:"30~60분",val:"mid"},
+{icon:"🕐",label:"60~120분",val:"long"},
+{icon:"🌙",label:"120분 이상도 OK",val:"epic"},
+]},
+{id:"conflict",q:"게임 속 갈등/경쟁에 대해 어떻게 생각해?",multi:false,opts:[
+{icon:"🕊️",label:"평화롭게 각자 점수 올리는 게 좋아",val:"peaceful"},
+{icon:"🤺",label:"적당한 견제와 경쟁이 재밌어",val:"moderate"},
+{icon:"💣",label:"직접 공격하고 뺏는 게 짜릿해",val:"aggressive"},
+{icon:"🎭",label:"심리전과 블러핑이 최고",val:"bluff"},
+]},
+{id:"mechanics",q:"끌리는 게임 메커니즘은?",sub:"여러 개 선택 가능",multi:true,opts:[
+{icon:"🃏",label:"덱빌딩 / 카드 조합",val:"deckbuilding"},
+{icon:"👷",label:"일꾼배치 / 자원관리",val:"worker"},
+{icon:"🧩",label:"타일배치 / 퍼즐",val:"tile"},
+{icon:"🎲",label:"주사위 / 운 요소",val:"dice"},
+]},
+{id:"theme",q:"어떤 테마에 끌리나요?",sub:"여러 개 선택 가능",multi:true,opts:[
+{icon:"🏰",label:"판타지 / RPG / 던전",val:"fantasy"},
+{icon:"🚀",label:"SF / 우주 / 문명",val:"scifi"},
+{icon:"💰",label:"경제 / 교역 / 산업",val:"economy"},
+{icon:"🗺️",label:"탐험 / 모험 / 역사",val:"adventure"},
+]},
+{id:"vibe",q:"게임 분위기 취향은?",multi:false,opts:[
+{icon:"🎨",label:"아기자기하고 예쁜 구성물",val:"pretty"},
+{icon:"🔥",label:"긴장감 넘치는 심리전",val:"tense"},
+{icon:"📈",label:"효율 최적화의 쾌감",val:"optimize"},
+{icon:"📖",label:"스토리와 몰입감",val:"story"},
+]},
+];
+
+function getArchetypeKey(a){
+  // ── Axis 1: Play style (strategist / cooperator / socializer / conqueror)
+  const play={strategist:0,cooperator:0,socializer:0,conqueror:0};
+
+  // Q1: playstyle (primary)
+  play[a.playstyle]+=10;
+
+  // Q2: lose reaction
+  if(a.lose==="analyze"){play.strategist+=3;}
+  if(a.lose==="revenge"){play.conqueror+=3;}
+  if(a.lose==="funfirst"){play.socializer+=3;}
+  if(a.lose==="experiment"){play.strategist+=1;play.cooperator+=2;}
+
+  // Q3: weight
+  if(a.weight==="heavy"){play.strategist+=3;play.conqueror+=2;}
+  if(a.weight==="medium"){play.strategist+=2;play.cooperator+=1;}
+  if(a.weight==="light"){play.socializer+=3;play.cooperator+=2;}
+
+  // Q4: social
+  if(a.social==="solo"){play.strategist+=2;play.conqueror+=1;}
+  if(a.social==="group"){play.socializer+=2;play.cooperator+=2;}
+
+  // Q5: time
+  if(a.time==="epic"){play.strategist+=2;play.conqueror+=2;}
+  if(a.time==="long"){play.strategist+=1;play.cooperator+=1;}
+  if(a.time==="mid"){play.cooperator+=1;play.socializer+=1;}
+  if(a.time==="short"){play.socializer+=2;}
+
+  // Q6: conflict
+  if(a.conflict==="peaceful"){play.cooperator+=2;play.socializer+=1;}
+  if(a.conflict==="moderate"){play.strategist+=2;}
+  if(a.conflict==="aggressive"){play.conqueror+=3;}
+  if(a.conflict==="bluff"){play.socializer+=2;play.conqueror+=1;}
+
+  // Q7: mechanics
+  const mechs=a.mechanics||[];
+  if(mechs.includes("worker")){play.strategist+=2;}
+  if(mechs.includes("deckbuilding")){play.strategist+=1;play.cooperator+=1;}
+  if(mechs.includes("tile")){play.socializer+=1;play.strategist+=1;}
+  if(mechs.includes("dice")){play.socializer+=1;play.conqueror+=1;}
+
+  // Q8: theme
+  const themes=a.theme||[];
+  if(themes.includes("fantasy")){play.cooperator+=2;play.conqueror+=1;}
+  if(themes.includes("scifi")){play.strategist+=2;}
+  if(themes.includes("economy")){play.strategist+=2;}
+  if(themes.includes("adventure")){play.cooperator+=1;play.socializer+=1;}
+
+  // Q9: vibe
+  if(a.vibe==="optimize"){play.strategist+=3;}
+  if(a.vibe==="story"){play.cooperator+=3;}
+  if(a.vibe==="pretty"){play.socializer+=2;play.cooperator+=1;}
+  if(a.vibe==="tense"){play.conqueror+=2;play.strategist+=1;}
+
+  const playType=Object.entries(play).sort((a,b)=>b[1]-a[1])[0][0];
+
+  // ── Axis 2: Weight (light / medium / heavy)
+  const wt={light:0,medium:0,heavy:0};
+  wt[a.weight]+=10;
+  // time nudges
+  if(a.time==="short"){wt.light+=2;}
+  if(a.time==="mid"){wt.light+=1;}
+  if(a.time==="long"){wt.medium+=1;wt.heavy+=1;}
+  if(a.time==="epic"){wt.heavy+=3;}
+  // lose nudges
+  if(a.lose==="analyze"){wt.heavy+=2;}
+  if(a.lose==="funfirst"){wt.light+=2;}
+  if(a.lose==="experiment"){wt.medium+=1;}
+  if(a.lose==="revenge"){wt.medium+=1;wt.heavy+=1;}
+  // conflict nudges
+  if(a.conflict==="peaceful"){wt.light+=1;}
+  if(a.conflict==="aggressive"){wt.heavy+=1;}
+  if(a.conflict==="moderate"){wt.medium+=1;}
+  if(a.conflict==="bluff"){wt.light+=1;wt.medium+=1;}
+  // mechanics nudge
+  if(mechs.includes("worker")){wt.heavy+=1;wt.medium+=1;}
+  if(mechs.includes("dice")){wt.light+=1;}
+  if(mechs.includes("tile")){wt.light+=1;}
+  if(mechs.includes("deckbuilding")){wt.medium+=1;}
+  // vibe nudge
+  if(a.vibe==="optimize"){wt.heavy+=2;}
+  if(a.vibe==="pretty"){wt.light+=1;}
+  if(a.vibe==="story"){wt.medium+=1;wt.heavy+=1;}
+  if(a.vibe==="tense"){wt.medium+=1;}
+
+  const weightType=Object.entries(wt).sort((a,b)=>b[1]-a[1])[0][0];
+
+  // ── Axis 3: Social (solo / group)
+  const soc={solo:0,group:0};
+  soc[a.social]+=10;
+  // playstyle nudge
+  if(a.playstyle==="socializer"){soc.group+=2;}
+  if(a.playstyle==="cooperator"){soc.group+=1;}
+  if(a.playstyle==="strategist"){soc.solo+=1;}
+  // lose nudge
+  if(a.lose==="analyze"){soc.solo+=2;}
+  if(a.lose==="funfirst"){soc.group+=1;}
+  if(a.lose==="revenge"){soc.group+=1;}
+  if(a.lose==="experiment"){soc.solo+=1;}
+  // time nudges
+  if(a.time==="epic"){soc.solo+=1;}
+  if(a.time==="short"){soc.group+=1;}
+  // conflict nudges
+  if(a.conflict==="peaceful"){soc.solo+=1;}
+  if(a.conflict==="aggressive"){soc.group+=1;}
+  if(a.conflict==="bluff"){soc.group+=2;}
+  // mechanics nudge
+  if(mechs.includes("worker")){soc.solo+=1;}
+  if(mechs.includes("dice")){soc.group+=1;}
+  // theme nudge
+  if(themes.includes("fantasy")){soc.solo+=1;}
+  if(themes.includes("adventure")){soc.group+=1;}
+  // vibe nudge
+  if(a.vibe==="optimize"){soc.solo+=1;}
+  if(a.vibe==="story"){soc.solo+=1;}
+  if(a.vibe==="pretty"){soc.group+=1;}
+  if(a.vibe==="tense"){soc.group+=1;}
+
+  const socialType=Object.entries(soc).sort((a,b)=>b[1]-a[1])[0][0];
+
+  return`${playType}-${weightType}-${socialType}`;
+}
+
+function recommend(a){
+  const scored=GAMES.map(g=>{
+    let s=0;
+    // Q1: playstyle
+    if(a.playstyle==="strategist"&&g.genre.includes("전략"))s+=15;
+    if(a.playstyle==="strategist"&&g.cat==="전략/유로")s+=10;
+    if(a.playstyle==="cooperator"&&g.coop)s+=25;
+    if(a.playstyle==="cooperator"&&g.genre.includes("협동"))s+=5;
+    if(a.playstyle==="socializer"&&g.cat==="파티/소셜")s+=25;
+    if(a.playstyle==="socializer"&&g.genre.includes("파티"))s+=5;
+    if(a.playstyle==="conqueror"&&(g.cat==="전쟁/전투"||g.genre.includes("전투")||g.genre.includes("전쟁")))s+=25;
+    // Q2: lose reaction
+    if(a.lose==="analyze"&&g.w>=3)s+=6;
+    if(a.lose==="revenge"&&(g.genre.includes("전쟁")||g.genre.includes("전투")||g.genre.includes("비대칭")))s+=6;
+    if(a.lose==="funfirst"&&g.w<=2)s+=6;
+    if(a.lose==="experiment"&&(g.genre.includes("엔진빌딩")||g.genre.includes("덱빌딩")||g.genre.includes("비대칭")))s+=6;
+    // Q3: weight
+    const wm={light:[0,2.2],medium:[2.2,3.2],heavy:[3.2,5]};
+    const[wl,wh]=wm[a.weight]||[0,5];
+    if(g.w>=wl&&g.w<=wh)s+=20;else if(Math.abs(g.w-(wl+wh)/2)<0.8)s+=6;
+    // Q4: social
+    if(a.social==="solo"&&g.solo)s+=15;
+    if(a.social==="solo"&&!g.solo)s-=8;
+    if(a.social==="group"){const mx=parseInt(g.p.split("~")[1]||g.p);if(mx>=3)s+=12;}
+    // Q5: time
+    const tm={short:[0,30],mid:[30,60],long:[60,120],epic:[120,999]};
+    const[tl,th]=tm[a.time]||[0,999];
+    if(g.t>=tl&&g.t<=th)s+=12;else if(g.t>=tl-15&&g.t<=th+30)s+=4;
+    // Q6: conflict
+    if(a.conflict==="peaceful"&&!g.genre.includes("전쟁")&&!g.genre.includes("전투")&&!g.genre.includes("비대칭"))s+=6;
+    if(a.conflict==="moderate"&&(g.genre.includes("전략")||g.genre.includes("지역")))s+=4;
+    if(a.conflict==="aggressive"&&(g.genre.includes("전쟁")||g.genre.includes("전투")||g.genre.includes("미니어처")))s+=8;
+    if(a.conflict==="bluff"&&(g.genre.includes("숨겨진역할")||g.genre.includes("블러핑")||g.genre.includes("비대칭")))s+=8;
+    // Q7: mechanics
+    (a.mechanics||[]).forEach(m=>{
+      if(m==="deckbuilding"&&(g.genre.includes("덱빌딩")||g.genre.includes("드래프팅")||g.genre.includes("가방빌딩")))s+=10;
+      if(m==="worker"&&(g.genre.includes("일꾼배치")||g.genre.includes("자원관리")||g.genre.includes("엔진빌딩")))s+=10;
+      if(m==="tile"&&(g.genre.includes("타일배치")||g.genre.includes("퍼즐")))s+=10;
+      if(m==="dice"&&(g.genre.includes("주사위")||g.genre.includes("가방빌딩")))s+=10;
+    });
+    // Q8: theme
+    (a.theme||[]).forEach(th=>{
+      if(th==="fantasy"&&(g.genre.includes("RPG")||g.genre.includes("호러")))s+=8;
+      if(th==="scifi"&&(g.genre.includes("SF")||g.genre.includes("문명")||g.genre.includes("4X")))s+=8;
+      if(th==="economy"&&(g.genre.includes("경제")||g.genre.includes("교역")||g.genre.includes("경매")))s+=8;
+      if(th==="adventure"&&(g.genre.includes("탐험")||g.genre.includes("이동")))s+=8;
+    });
+    // Q9: vibe
+    if(a.vibe==="pretty"&&(g.comp==="wooden"||g.comp==="tile"))s+=6;
+    if(a.vibe==="tense"&&(g.genre.includes("비대칭")||g.genre.includes("숨겨진역할")||g.genre.includes("블러핑")))s+=8;
+    if(a.vibe==="optimize"&&(g.genre.includes("엔진빌딩")||g.genre.includes("일꾼배치")||g.genre.includes("경제")))s+=8;
+    if(a.vibe==="story"&&(g.genre.includes("레거시")||g.genre.includes("RPG")||g.genre.includes("협동")))s+=8;
+    return{...g,score:s};
+  });
+  scored.sort((a,b)=>b.score-a.score||a.w-b.w);
+  return scored.slice(0,3);
+}
+
+function getReasonText(g,a){
+  const p=[];
+  if(a.playstyle==="strategist"&&g.genre.includes("전략"))p.push("전략적 깊이가 뛰어남");
+  if(a.playstyle==="cooperator"&&g.coop)p.push("협동의 재미가 핵심");
+  if(a.playstyle==="socializer"&&g.genre.includes("파티"))p.push("파티에서 빛나는 게임");
+  if(a.playstyle==="conqueror"&&(g.genre.includes("전쟁")||g.genre.includes("전투")))p.push("박진감 넘치는 대결");
+  if(a.conflict==="bluff"&&(g.genre.includes("블러핑")||g.genre.includes("숨겨진역할")))p.push("심리전의 묘미");
+  if(a.conflict==="aggressive"&&g.genre.includes("전쟁"))p.push("직접 대결의 쾌감");
+  if(a.lose==="experiment"&&g.genre.includes("비대칭"))p.push("매번 다른 전략 가능");
+  const mc=a.mechanics||[];
+  if(mc.includes("worker")&&(g.genre.includes("일꾼배치")||g.genre.includes("엔진빌딩")))p.push("일꾼배치/엔진빌딩");
+  if(mc.includes("deckbuilding")&&g.genre.includes("덱빌딩"))p.push("덱빌딩의 재미");
+  if(mc.includes("tile")&&g.genre.includes("타일배치"))p.push("타일배치 퍼즐");
+  if(a.vibe==="story"&&g.genre.includes("레거시"))p.push("캠페인 스토리 몰입");
+  if(a.vibe==="optimize"&&g.genre.includes("엔진빌딩"))p.push("효율 최적화");
+  if(g.solo&&a.social==="solo")p.push("솔로 플레이 지원");
+  if(!p.length)p.push("당신의 성향에 잘 맞는 게임");
+  return p.slice(0,2).join(" · ");
+}
+
+let state={screen:"start",qIdx:0,answers:{}};
+const $=id=>document.getElementById(id);
+
+function render(){
+  const app=$("app");
+  if(state.screen==="start")renderStart(app);
+  else if(state.screen==="quiz")renderQuiz(app);
+  else renderResults(app);
+}
+
+function renderStart(app){
+  app.innerHTML=`
+  <div class="start-screen">
+    <div class="header">
+      <div class="hero-icon">🎲</div>
+      <h1>나는 어떤 게이머일까?</h1>
+      <p>당신의 성향에 딱 맞는 보드게임을 찾아드립니다</p>
+    </div>
+    <div style="height:24px"></div>
+    <button class="start-btn" onclick="startQuiz()">테스트 시작하기</button>
+    <div class="game-count">9문항 · 약 2분 소요</div>
+  </div>`;
+}
+
+// Pre-computed rarity % from exhaustive combo test (387,072 combos)
+const TYPE_RARITY={
+"strategist-heavy-solo":6.68,"strategist-medium-solo":6.01,"socializer-light-group":4.74,
+"strategist-heavy-group":4.73,"strategist-medium-group":4.66,"strategist-light-solo":4.50,
+"cooperator-light-group":4.44,"cooperator-medium-group":4.26,"socializer-light-solo":4.17,
+"strategist-light-group":4.13,"socializer-medium-group":4.11,"cooperator-light-solo":4.09,
+"cooperator-heavy-group":4.00,"conqueror-heavy-group":3.98,"socializer-heavy-group":3.96,
+"conqueror-light-solo":3.90,"conqueror-heavy-solo":3.90,"cooperator-medium-solo":3.69,
+"conqueror-medium-group":3.64,"conqueror-medium-solo":3.62,"conqueror-light-group":3.36,
+"socializer-medium-solo":3.34,"cooperator-heavy-solo":3.08,"socializer-heavy-solo":3.01,
+};
+
+function openModal(){
+  if(document.getElementById("typeModal"))return;
+  const keys=Object.keys(ARCHETYPES);
+  const grid=keys.map(k=>{
+    const a=ARCHETYPES[k];
+    const pct=TYPE_RARITY[k]||0;
+    const rarityLabel=pct<=3.2?"희귀":pct<=3.8?"보통":"흔함";
+    const rarityClass=pct<=3.2?"rare":pct<=3.8?"common":"frequent";
+    return`<div class="type-cell">
+      <div class="type-cell-top"><span class="type-cell-emoji">${a.emoji}</span><span class="type-cell-name">${a.name}</span><span class="type-pct ${rarityClass}">${pct}%</span></div>
+      <div class="type-cell-desc">${a.desc}</div>
+      <div class="type-cell-tags">${a.traits.map(t=>`<span>${t}</span>`).join("")}</div>
+    </div>`;
+  }).join("");
+  const overlay=document.createElement("div");
+  overlay.id="typeModal";
+  overlay.className="modal-overlay";
+  overlay.innerHTML=`
+    <div class="modal">
+      <div class="modal-header">
+        <h3>🧬 24가지 게이머 유형</h3>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="type-grid">${grid}</div>
+      </div>
+    </div>`;
+  overlay.addEventListener("click",e=>{if(e.target===overlay)closeModal();});
+  document.body.appendChild(overlay);
+}
+
+function closeModal(){
+  const m=document.getElementById("typeModal");
+  if(m)m.remove();
+}
+
+function startQuiz(){state={screen:"quiz",qIdx:0,answers:{}};render();}
+
+function renderQuiz(app){
+  const q=QUESTIONS[state.qIdx],pct=((state.qIdx)/QUESTIONS.length*100).toFixed(0),cur=state.answers[q.id],isMulti=q.multi;
+  const canNext=isMulti?(cur&&cur.length>0):!!cur;
+  let optsHtml=q.opts.map(o=>{
+    let sel=isMulti?(Array.isArray(cur)&&cur.includes(o.val)):cur===o.val;
+    return`<button class="opt-btn${sel?" selected":""}" onclick="selectOpt('${q.id}','${o.val}',${isMulti})"><span class="opt-icon">${o.icon}</span><span class="opt-label">${o.label}</span></button>`;
+  }).join("");
+  app.innerHTML=`
+  <div class="header" style="padding:24px 0 8px"><div class="hero-icon" style="font-size:40px">🎲</div></div>
+  <div class="progress-wrap"><div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div><div class="progress-text"><span>${state.qIdx+1} / ${QUESTIONS.length}</span><span>${pct}%</span></div></div>
+  <div class="question-card fade-up">
+    <div class="q-number">Question ${state.qIdx+1}</div>
+    <div class="q-title">${q.q}</div>
+    ${q.sub?`<div class="q-subtitle">${q.sub}</div>`:""}
+    ${isMulti?`<div class="multi-hint">💡 여러 개 선택할 수 있어요</div>`:""}
+    <div class="options">${optsHtml}</div>
+    <div class="nav-row">
+      ${state.qIdx>0?`<button class="nav-btn secondary" onclick="prevQ()">← 이전</button>`:""}
+      <button class="nav-btn primary" onclick="nextQ()" ${canNext?"":"disabled"}>${state.qIdx===QUESTIONS.length-1?"결과 보기 ✨":"다음 →"}</button>
+    </div>
+  </div>`;
+}
+
+function selectOpt(qid,val,multi){
+  if(multi){if(!state.answers[qid])state.answers[qid]=[];const a=state.answers[qid],i=a.indexOf(val);if(i>-1)a.splice(i,1);else a.push(val);}else state.answers[qid]=val;render();
+}
+function prevQ(){if(state.qIdx>0){state.qIdx--;render();}}
+function nextQ(){const q=QUESTIONS[state.qIdx],cur=state.answers[q.id];const ok=q.multi?(cur&&cur.length>0):!!cur;if(!ok)return;if(state.qIdx<QUESTIONS.length-1){state.qIdx++;render();}else{state.screen="results";render();}}
+
+function renderResults(app){
+  const a=state.answers,key=getArchetypeKey(a);
+  const arch=ARCHETYPES[key]||ARCHETYPES["strategist-medium-group"];
+  const myPct=TYPE_RARITY[key]||0;
+  const results=recommend(a),maxScore=results[0]?.score||1;
+  const goodTypes=(arch.good||[]).map(k=>ARCHETYPES[k]).filter(Boolean);
+  const badTypes=(arch.bad||[]).map(k=>ARCHETYPES[k]).filter(Boolean);
+  const cardsHtml=results.map((g,i)=>{
+    const pct=Math.min(99,Math.round(g.score/maxScore*100));
+    const rankCls=["r1","r2","r3"][i];
+    const reason=getReasonText(g,a);
+    return`<div class="game-card" style="animation-delay:${i*0.1}s">
+      <div class="game-card-top"><div class="game-rank ${rankCls}">${i+1}</div><div class="game-name">${g.name}</div><div class="match-score">${pct}%</div></div>
+      <div class="game-meta">${g.genre.slice(0,4).map(t=>`<span class="meta-chip">${t}</span>`).join("")}${g.coop?`<span class="meta-chip">🤝 협동</span>`:""}${g.solo?`<span class="meta-chip">🧍 솔로</span>`:""}</div>
+      <div class="game-stats"><div class="stat"><div class="stat-label">인원</div><div class="stat-val">${g.p}명</div></div><div class="stat"><div class="stat-label">시간</div><div class="stat-val">${g.t}분</div></div><div class="stat"><div class="stat-label">난이도</div><div class="stat-val">${g.d}/5</div></div><div class="stat"><div class="stat-label">무게</div><div class="stat-val">${g.w}</div></div></div>
+      <div class="game-reason">💡 ${reason}</div>
+    </div>`;
+  }).join("");
+  app.innerHTML=`
+  <div class="results-wrap">
+    <div class="results-header"><div class="hero-icon" style="font-size:56px">🎲</div><p style="color:var(--text-dim);font-size:.85rem;margin-top:12px">당신의 게이머 유형은...</p></div>
+    <div class="archetype-card">
+      <div class="archetype-emoji">${arch.emoji}</div>
+      <div class="archetype-label">Your Gamer Type</div>
+      <div class="archetype-name">${arch.name}</div>
+      <div style="font-size:.78rem;color:var(--accent);margin-bottom:10px;font-weight:600">전체 게이머 중 ${myPct}%</div>
+      <div class="archetype-desc">${arch.desc}</div>
+      <div class="archetype-traits">${arch.traits.map((t,i)=>`<span class="trait-tag ${i===1?"t2":i===2?"t3":""}">${t}</span>`).join("")}</div>
+    </div>
+    <div class="compat-section">
+      <div class="section-title">🔗 유형 궁합</div>
+      <div class="compat-row">
+        <div class="compat-card good"><h4>💚 잘 맞는 유형</h4>${goodTypes.map(t=>`<div class="compat-item"><span class="ci-emoji">${t.emoji}</span><span class="ci-name">${t.name}</span></div>`).join("")}</div>
+        <div class="compat-card bad"><h4>💔 안 맞는 유형</h4>${badTypes.map(t=>`<div class="compat-item"><span class="ci-emoji">${t.emoji}</span><span class="ci-name">${t.name}</span></div>`).join("")}</div>
+      </div>
+    </div>
+    <div class="section-title" style="margin-top:32px">🎮 맞춤 추천 TOP 3</div>
+    <div class="game-list">${cardsHtml}</div>
+    <button class="restart-btn" onclick="startQuiz()">🔄 다시 테스트하기</button>
+    <button class="browse-btn" style="margin:16px auto 0;display:flex" onclick="openModal()">🧬 24가지 유형 모두 보기</button>
+  </div>`;
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+render();
+</script>
+</body>
+</html>
